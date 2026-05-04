@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KPI Dashboard — FY2023–FY2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.10/babel.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #05080f; }
+  table { border-spacing: 0; }
+  button { outline: none; }
+  ::-webkit-scrollbar { height: 4px; width: 4px; }
+  ::-webkit-scrollbar-track { background: #0c1120; }
+  ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+
+const YEARS = ["2023", "2024", "2025", "2026*"];
+
+const SECTIONS = [
+  {
+    name: "Insurance",
+    items: [
+      { label: "Workers Comp", values: [2207.0, 4235.61, 3933.1, 4454.55] },
+      { label: "Public Liability", values: [2250.0, 2240.0, 2135.37, 2145.45] },
+    ],
+  },
+  {
+    name: "Vehicles",
+    items: [
+      { label: "Fuel", values: [10940.07, 11172.93, 7525.11, 7899.0] },
+      { label: "Car Servicing", values: [9192.94, 24555.64, 17587.79, 7206.2] },
+      { label: "Car Rego Matt", values: [936.66, 958.74, 979.83, 1005.36] },
+      { label: "Car Rego Gilly", values: [936.66, 958.74, 979.83, 1005.36] },
+      { label: "Van Rego", values: [945.8, null, null, null] },
+      { label: "Trailer Rego Matt", values: [108.25, 111.59, 113.19, 118.19] },
+      { label: "Trailer Rego Gilly", values: [128.84, 98.34, 99.39, 103.89] },
+      { label: "Car Insurance Matt", values: [940.64, null, 1995.56, 2023.92] },
+      { label: "Car Insurance Gilly", values: [908.04, 1248.79, 1271.29, 1432.75] },
+    ],
+  },
+  {
+    name: "Licences & Training",
+    items: [
+      { label: "Contractors Licence DMIR", values: [551.0, 579.0, 607.0, 622.0] },
+      { label: "Matthew Gorton - EW", values: [535.0, null, null, null] },
+      { label: "Michael Gilchrist - EW", values: [null, null, null, null] },
+      { label: "Matthew Gorton - CEC", values: [601.81, 690.0, null, null] },
+      { label: "Michael Gilchrist - CEC", values: [601.81, 750.0, null, null] },
+      { label: "Matt Drivers", values: [null, 168.0, null, null] },
+      { label: "Michael Drivers", values: [163.5, null, null, null] },
+      { label: "CEC Courses", values: [130.0, null, null, null] },
+    ],
+  },
+  {
+    name: "Services & Subscriptions",
+    items: [
+      { label: "Accountant", values: [1118.76, 2000.0, 2000.0, 2000.0] },
+      { label: "Xero", values: [684.0, 1002.0, 1080.0, 900.0] },
+      { label: "Telstra Matt Wifi", values: [1320.0, 1320.0, 1467.24, 1263.6] },
+      { label: "Telstra Matt Phone", values: [756.0, 756.0, 780.0, 780.0] },
+      { label: "Telstra Gilly Wifi", values: [1140.0, 1140.0, 1422.24, 1263.6] },
+      { label: "Telstra Gilly Phone", values: [696.0, 696.0, 780.0, 780.0] },
+      { label: "ServiceM8", values: [1511.2, 1543.1, 1667.32, 1124.98] },
+      { label: "Online Host", values: [791.71, 740.97, 647.87, 218.34] },
+    ],
+  },
+  {
+    name: "Admin & Misc",
+    items: [
+      { label: "ASIC", values: [310.0, 722.0, 740.0, 310.0] },
+      { label: "General House Repairs", values: [2500.0, 2500.0, 2500.0, 2500.0] },
+      { label: "Tools", values: [3850.41, 538.75, 1378.81, 2281.84] },
+      { label: "Christmas Party", values: [1200.0, null, null, null] },
+      { label: "Staff Consumables", values: [500.0, null, null, null] },
+    ],
+  },
+];
+
+const LABOUR = [
+  {
+    name: "Matthew Gorton",
+    items: [
+      { label: "Wages", values: [96671.87, 148644.22, 106054.02, 135638.12] },
+      { label: "Super", values: [10102.26, 10613.25, 12065.82, 97159.98], tag: "super" },
+    ],
+  },
+  {
+    name: "Michael Gilchrist",
+    items: [
+      { label: "Wages", values: [154560.42, 97615.03, 111715.24, 149524.43] },
+      { label: "Super", values: [10791.57, 10613.25, 12716.74, 97527.18], tag: "super" },
+    ],
+  },
+  {
+    name: "Surpreet Singh",
+    items: [
+      { label: "Wages", values: [15786.35, 36047.07, 40666.98, 13389.63] },
+      { label: "Super", values: [1615.03, 3715.47, 4430.95, 1116.42], tag: "super" },
+      { label: "Gov Subsidies", values: [-10538.67, -3333.2, -11193.28, null], tag: "subsidy" },
+    ],
+  },
+  {
+    name: "Mason Paraha",
+    items: [
+      { label: "Wages (net)", values: [17397.03, 36413.27, 40923.07, 49829.57] },
+      { label: "Super", values: [1778.45, 3715.47, 4430.95, 4528.48], tag: "super" },
+      { label: "Gov Subsidies", values: [-10538.67, -3333.2, -11193.28, -1161.07], tag: "subsidy" },
+    ],
+  },
+  {
+    name: "Maaiz",
+    items: [
+      { label: "Wages", values: [24611.96, 29129.79, 29442.47, 29701.66] },
+      { label: "TT Fees", values: [435.0, 261.0, 870.0, 870.0] },
+      { label: "Sales Bonus/Commission", values: [616.39, null, 786.62, 7685.7], tag: "bonus" },
+      { label: "Phone/Computer/Monitor", values: [100.0, null, null, null] },
+    ],
+  },
+  {
+    name: "Other Employees",
+    items: [
+      { label: "Wages", values: [4554.47, null, null, null] },
+      { label: "Super", values: [468.63, null, null, null], tag: "super" },
+    ],
+  },
+];
+
+const REVENUE = [478723.23, 636797.32, 521191.62, 865228.63];
+const MATERIALS = [123671.5, 135928.54, 99934.12, 84616.87];
+
+function sumSec(sec) {
+  return [0, 1, 2, 3].map(function(i) { return sec.items.reduce(function(s, it) { return s + (it.values[i] || 0); }, 0); });
+}
+function sumAll(secs) {
+  return [0, 1, 2, 3].map(function(i) { return secs.reduce(function(s, sec) { return s + sumSec(sec)[i]; }, 0); });
+}
+
+var fmt = function(n) {
+  if (n == null) return "";
+  var abs = Math.abs(n);
+  var s = abs.toLocaleString("en-AU", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  return n < 0 ? "($" + s + ")" : "$" + s;
+};
+var fmtK = function(n) {
+  if (n == null) return "\u2014";
+  var abs = Math.abs(n);
+  var s = abs >= 1000 ? "$" + (abs / 1000).toFixed(0) + "k" : "$" + abs.toFixed(0);
+  return n < 0 ? "(" + s + ")" : s;
+};
+var pf = function(n) { return n == null ? "\u2014" : n.toFixed(1) + "%"; };
+
+var C = {
+  bg: "#05080f", card: "#0c1120", border: "#161f35", text: "#e2e8f0", dim: "#7a8599",
+  faint: "#3d4a63", blue: "#3b82f6", green: "#22c55e", red: "#ef4444", amber: "#f59e0b",
+  purple: "#a78bfa", teal: "#2dd4bf", secBg: "#111d35", subBg: "#0e1628",
+};
+var mono = "'JetBrains Mono', monospace";
+var sans = "'DM Sans', system-ui, sans-serif";
+
+var tagColor = { super: C.purple, bonus: C.amber, subsidy: C.green };
+var tagIcon = { super: "\u25CF", bonus: "\u2605", subsidy: "\u21A9" };
+
+function Card(props) {
+  var label = props.label, value = props.value, sub = props.sub, color = props.color, icon = props.icon;
+  return (
+    <div style={{ background: C.card, border: "1px solid " + C.border, borderRadius: 10, padding: "12px 14px", flex: "1 1 140px", minWidth: 135 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
+        <span style={{ fontSize: 9, color: C.dim, textTransform: "uppercase", letterSpacing: "0.08em", fontWeight: 600 }}>{label}</span>
+        <span style={{ fontSize: 13 }}>{icon}</span>
+      </div>
+      <div style={{ fontSize: 20, fontWeight: 700, color: color || C.text, fontFamily: mono }}>{value}</div>
+      {sub && <div style={{ fontSize: 9, color: C.dim, marginTop: 3, fontFamily: mono }}>{sub}</div>}
+    </div>
+  );
+}
+
+function DetailTable(props) {
+  var title = props.title, sections = props.sections, totalLabel = props.totalLabel, accentColor = props.accentColor;
+  var initOpen = {};
+  sections.forEach(function(s) { initOpen[s.name] = true; });
+  var _s = useState(initOpen);
+  var open = _s[0], setOpen = _s[1];
+  var toggle = function(n) { setOpen(function(p) { var next = {}; for (var k in p) next[k] = p[k]; next[n] = !next[n]; return next; }); };
+  var grand = sumAll(sections);
+
+  return (
+    <div style={{ background: C.card, border: "1px solid " + C.border, borderRadius: 12, overflow: "hidden", marginBottom: 12 }}>
+      <div style={{ padding: "12px 14px 8px", borderBottom: "1px solid " + C.border }}>
+        <h3 style={{ margin: 0, fontSize: 12, fontWeight: 700, color: C.text, textTransform: "uppercase", letterSpacing: "0.06em" }}>{title}</h3>
+      </div>
+      <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 11, fontFamily: mono, minWidth: 520 }}>
+          <thead>
+            <tr>
+              <th style={{ textAlign: "left", padding: "7px 10px", color: C.faint, fontWeight: 500, borderBottom: "1px solid " + C.border, position: "sticky", left: 0, background: C.card, zIndex: 2, minWidth: 160 }}></th>
+              {YEARS.map(function(y) { return (
+                <th key={y} style={{ textAlign: "right", padding: "7px 8px", color: C.faint, fontWeight: 500, borderBottom: "1px solid " + C.border, minWidth: 78 }}>{y}</th>
+              ); })}
+            </tr>
+          </thead>
+          <tbody>
+            {sections.map(function(sec) {
+              var sub = sumSec(sec);
+              var isOpen = open[sec.name];
+              var allEmpty = sec.items.every(function(it) { return it.values.every(function(v) { return v == null; }); });
+              if (allEmpty) return null;
+              var rows = [];
+              rows.push(
+                <tr key={sec.name} onClick={function() { toggle(sec.name); }} style={{ cursor: "pointer", background: C.secBg }}>
+                  <td style={{ padding: "7px 10px", fontWeight: 700, color: C.text, fontSize: 11, position: "sticky", left: 0, background: C.secBg, zIndex: 2 }}>
+                    <span style={{ display: "inline-block", width: 14, fontSize: 8, color: C.dim }}>{isOpen ? "\u25BC" : "\u25B6"}</span>
+                    {sec.name}
+                  </td>
+                  {sub.map(function(v, i) { return (
+                    <td key={i} style={{ textAlign: "right", padding: "7px 8px", fontWeight: 600, color: C.text }}>{fmt(v)}</td>
+                  ); })}
+                </tr>
+              );
+              if (isOpen) {
+                sec.items
+                  .filter(function(it) { return !it.values.every(function(v) { return v == null; }); })
+                  .forEach(function(it) {
+                    rows.push(
+                      <tr key={sec.name + "-" + it.label}>
+                        <td style={{
+                          padding: "4px 10px 4px 34px",
+                          color: it.tag ? tagColor[it.tag] : C.dim,
+                          fontWeight: it.tag ? 500 : 400,
+                          fontSize: 10,
+                          position: "sticky", left: 0, background: C.card, zIndex: 2,
+                        }}>
+                          {it.tag && <span style={{ fontSize: 7, marginRight: 4, opacity: 0.7 }}>{tagIcon[it.tag]}</span>}
+                          {it.label}
+                        </td>
+                        {it.values.map(function(v, i) { return (
+                          <td key={i} style={{
+                            textAlign: "right", padding: "4px 8px", fontSize: 10,
+                            color: v == null ? C.faint : v < 0 ? C.green : C.dim,
+                          }}>
+                            {v == null ? "\u2014" : fmt(v)}
+                          </td>
+                        ); })}
+                      </tr>
+                    );
+                  });
+              }
+              return rows;
+            })}
+            <tr style={{ background: C.subBg }}>
+              <td style={{ padding: "9px 10px", fontWeight: 800, color: accentColor || C.text, borderTop: "2px solid " + C.border, position: "sticky", left: 0, background: C.subBg, zIndex: 2, fontSize: 12 }}>
+                {totalLabel}
+              </td>
+              {grand.map(function(v, i) { return (
+                <td key={i} style={{ textAlign: "right", padding: "9px 8px", fontWeight: 800, color: C.text, borderTop: "2px solid " + C.border, fontSize: 12 }}>{fmt(v)}</td>
+              ); })}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function KPIDashboard() {
+  var _s = useState("summary");
+  var tab = _s[0], setTab = _s[1];
+
+  var totOH = sumAll(SECTIONS);
+  var totLab = sumAll(LABOUR);
+  var totCost = [0, 1, 2, 3].map(function(i) { return totOH[i] + totLab[i] + MATERIALS[i]; });
+  var gp = [0, 1, 2, 3].map(function(i) { return REVENUE[i] - MATERIALS[i]; });
+  var np = [0, 1, 2, 3].map(function(i) { return REVENUE[i] - totCost[i]; });
+  var gm = [0, 1, 2, 3].map(function(i) { return REVENUE[i] ? (gp[i] / REVENUE[i]) * 100 : 0; });
+  var nm = [0, 1, 2, 3].map(function(i) { return REVENUE[i] ? (np[i] / REVENUE[i]) * 100 : 0; });
+  var lp = [0, 1, 2, 3].map(function(i) { return REVENUE[i] ? (totLab[i] / REVENUE[i]) * 100 : 0; });
+  var mp = [0, 1, 2, 3].map(function(i) { return REVENUE[i] ? (MATERIALS[i] / REVENUE[i]) * 100 : 0; });
+  var op = [0, 1, 2, 3].map(function(i) { return REVENUE[i] ? (totOH[i] / REVENUE[i]) * 100 : 0; });
+
+  var tabs = ["summary", "costs", "labour", "p&l"];
+
+  return (
+    <div style={{ background: C.bg, color: C.text, minHeight: "100vh", fontFamily: sans, padding: "24px 18px", maxWidth: 800, margin: "0 auto" }}>
+      <div style={{ marginBottom: 18 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <div style={{ width: 5, height: 22, borderRadius: 3, background: "linear-gradient(180deg, " + C.blue + ", " + C.teal + ")" }} />
+          <h1 style={{ fontSize: 22, fontWeight: 800, margin: 0, letterSpacing: "-0.03em" }}>KPI Dashboard</h1>
+        </div>
+        <p style={{ fontSize: 11, color: C.dim, margin: "4px 0 0 13px" }}>FY2023–FY2026  ·  *2026 partial (10 months to May)</p>
+      </div>
+
+      <div style={{ display: "flex", gap: 2, marginBottom: 18, background: C.card, borderRadius: 8, padding: 3, overflowX: "auto" }}>
+        {tabs.map(function(t) { return (
+          <button key={t} onClick={function() { setTab(t); }} style={{
+            padding: "7px 16px", borderRadius: 6, border: "none",
+            background: tab === t ? C.blue + "22" : "transparent",
+            color: tab === t ? C.blue : C.dim,
+            fontSize: 11, fontWeight: 700, cursor: "pointer", textTransform: "uppercase",
+            fontFamily: sans, letterSpacing: "0.04em", whiteSpace: "nowrap",
+            borderBottom: tab === t ? "2px solid " + C.blue : "2px solid transparent",
+          }}>
+            {t}
+          </button>
+        ); })}
+      </div>
+
+      {tab === "summary" && (
+        <div>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
+            <Card label="Revenue (YTD)" value={fmtK(REVENUE[3])} sub={"\u2191 " + ((REVENUE[3] / REVENUE[2] - 1) * 100).toFixed(0) + "% vs FY25"} color={C.green} icon={"\uD83D\uDCC8"} />
+            <Card label="Net Profit" value={fmtK(np[3])} sub={nm[3].toFixed(1) + "% margin"} color={np[3] >= 0 ? C.green : C.red} icon={"\uD83D\uDCB0"} />
+            <Card label="Gross Margin" value={pf(gm[3])} sub={"was " + gm[2].toFixed(1) + "%"} color={C.teal} icon={"\uD83D\uDCCA"} />
+            <Card label="Labour Cost" value={fmtK(totLab[3])} sub={lp[3].toFixed(1) + "% of rev"} color={C.purple} icon={"\uD83D\uDC77"} />
+          </div>
+
+          <div style={{ background: C.card, border: "1px solid " + C.border, borderRadius: 12, padding: 16, marginBottom: 14 }}>
+            <h3 style={{ margin: "0 0 12px", fontSize: 12, fontWeight: 700, color: C.dim, textTransform: "uppercase", letterSpacing: "0.06em" }}>Key Ratios</h3>
+            <div style={{ overflowX: "auto" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 11, fontFamily: mono, minWidth: 420 }}>
+                <thead>
+                  <tr>
+                    <th style={{ textAlign: "left", padding: "6px 10px", color: C.faint, fontWeight: 500, borderBottom: "1px solid " + C.border }}></th>
+                    {YEARS.map(function(y) { return <th key={y} style={{ textAlign: "right", padding: "6px 10px", color: C.faint, fontWeight: 500, borderBottom: "1px solid " + C.border }}>{y}</th>; })}
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    { l: "Gross Margin", d: gm, c: C.green },
+                    { l: "Net Margin", d: nm, c: C.blue },
+                    { l: "Labour % Rev", d: lp, c: C.purple },
+                    { l: "Materials % Rev", d: mp, c: C.amber },
+                    { l: "Overhead % Rev", d: op, c: C.teal },
+                  ].map(function(r) { return (
+                    <tr key={r.l}>
+                      <td style={{ padding: "7px 10px", color: C.dim, fontWeight: 500 }}>
+                        <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 2, background: r.c, marginRight: 8, verticalAlign: "middle" }} />
+                        {r.l}
+                      </td>
+                      {r.d.map(function(v, i) { return <td key={i} style={{ textAlign: "right", padding: "7px 10px", color: C.text, fontWeight: 600 }}>{pf(v)}</td>; })}
+                    </tr>
+                  ); })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", gap: 16, flexWrap: "wrap", padding: "6px 4px" }}>
+            <span style={{ fontSize: 10, color: C.purple }}>{"\u25CF"} Super</span>
+            <span style={{ fontSize: 10, color: C.amber }}>{"\u2605"} Bonus/Commission</span>
+            <span style={{ fontSize: 10, color: C.green }}>{"\u21A9"} Gov Subsidies</span>
+            <span style={{ fontSize: 10, color: C.dim }}>{"\u2014"} No cost that FY</span>
+          </div>
+        </div>
+      )}
+
+      {tab === "costs" && <DetailTable title="Business Costs" sections={SECTIONS} totalLabel="Total Overhead" accentColor={C.teal} />}
+
+      {tab === "labour" && <DetailTable title="Pay & Personnel" sections={LABOUR} totalLabel="Total Labour" accentColor={C.purple} />}
+
+      {tab === "p&l" && (
+        <div style={{ background: C.card, border: "1px solid " + C.border, borderRadius: 12, overflow: "hidden" }}>
+          <div style={{ padding: "14px 16px 10px", borderBottom: "1px solid " + C.border }}>
+            <h3 style={{ margin: 0, fontSize: 13, fontWeight: 700, color: C.text, textTransform: "uppercase", letterSpacing: "0.06em" }}>Profit &amp; Loss</h3>
+          </div>
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, fontFamily: mono, minWidth: 500 }}>
+              <thead>
+                <tr>
+                  <th style={{ textAlign: "left", padding: "8px 12px", color: C.faint, fontWeight: 500, borderBottom: "1px solid " + C.border, position: "sticky", left: 0, background: C.card, zIndex: 2, minWidth: 165 }}></th>
+                  {YEARS.map(function(y) { return <th key={y} style={{ textAlign: "right", padding: "8px 10px", color: C.faint, fontWeight: 500, borderBottom: "1px solid " + C.border, minWidth: 90 }}>{y}</th>; })}
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  { l: "Revenue", d: REVENUE, b: true, c: C.green },
+                  { l: "Materials/Purchases", d: MATERIALS, ind: true },
+                  { l: "Gross Profit", d: gp, b: true, t: true, c: C.green },
+                  { l: "Gross Margin %", d: gm, p: true, sm: true },
+                  { sp: true },
+                  { l: "Labour (inc. Super)", d: totLab, ind: true },
+                  { l: "Overhead", d: totOH, ind: true },
+                  { l: "Total Costs", d: totCost, b: true, t: true },
+                  { sp: true },
+                  { l: "Net Profit / (Loss)", d: np, b: true, t: true, hl: true },
+                  { l: "Net Margin %", d: nm, p: true, sm: true },
+                ].map(function(r, idx) {
+                  if (r.sp) return <tr key={idx}><td colSpan={5} style={{ padding: 4 }}></td></tr>;
+                  return (
+                    <tr key={idx}>
+                      <td style={{
+                        padding: "7px 12px 7px " + (r.ind ? 28 : 12) + "px",
+                        color: r.sm ? C.dim : r.b ? C.text : C.dim,
+                        fontWeight: r.b ? 800 : 400,
+                        borderTop: r.t ? "1px solid " + C.faint : "none",
+                        position: "sticky", left: 0, background: C.card, zIndex: 2,
+                        fontSize: r.sm ? 10 : 12,
+                      }}>
+                        {r.l}
+                      </td>
+                      {(r.d || []).map(function(v, i) { return (
+                        <td key={i} style={{
+                          textAlign: "right", padding: "7px 10px",
+                          fontWeight: r.b ? 800 : 400,
+                          color: r.hl ? (v < 0 ? C.red : C.green) : r.sm ? C.dim : r.c || C.text,
+                          borderTop: r.t ? "1px solid " + C.faint : "none",
+                          fontSize: r.sm ? 10 : 12,
+                        }}>
+                          {r.p ? pf(v) : fmt(v)}
+                        </td>
+                      ); })}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      <div style={{ marginTop: 20, paddingTop: 10, borderTop: "1px solid " + C.border }}>
+        <p style={{ fontSize: 9, color: C.faint, margin: 0, textAlign: "center", lineHeight: 1.7 }}>
+          All figures AUD  ·  2026* partial (Jul '25 – May '26)  ·  Directors' super includes voluntary contributions  ·  Click section headers to collapse/expand
+        </p>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.render(<KPIDashboard />, document.getElementById("root"));
+</script>
+</body>
+</html>
